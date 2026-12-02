@@ -1,0 +1,2802 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2-2. 인공지능의 편향과 딜레마 | 인공지능 기초 인터랙티브 수업</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --primary-dark: #1d4ed8;
+      --accent: #7c3aed;
+      --accent-light: #f5f3ff;
+      --success: #059669;
+      --success-light: #ecfdf5;
+      --warning: #d97706;
+      --warning-light: #fffbeb;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --font: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header & Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover {
+      background: #6d28d9;
+      border-color: #6d28d9;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    /* Stepper Tabs */
+    .nav-tabs-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px 10px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-tabs-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .nav-tab:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+
+    .nav-tab .tab-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .nav-tab.active .tab-num {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1200px;
+      margin: 24px auto 64px;
+      padding: 0 20px;
+    }
+
+    .section-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .section-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-desc {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .page-tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 55%, #7c3aed 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.2);
+    }
+
+    .hero-kicker {
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0.9;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .hero p {
+      font-size: 1rem;
+      opacity: 0.94;
+      max-width: 760px;
+    }
+
+    .keyword-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .keyword-pill {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* Interactive Table */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.93rem;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .compare-table th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .compare-table tr.clickable-row {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .compare-table tr.clickable-row:hover {
+      background: var(--primary-light);
+    }
+
+    .compare-table tr.highlighted {
+      background: #eff6ff;
+    }
+
+    /* Simulator Box */
+    .sim-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 12px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .slider-row label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      min-width: 190px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      min-width: 180px;
+      accent-color: var(--primary);
+    }
+
+    .bar-track {
+      height: 22px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin: 8px 0;
+    }
+
+    .bar-fill-a {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.25s ease;
+    }
+
+    .bar-fill-b {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.25s ease;
+    }
+
+    /* Case Cards */
+    .case-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .case-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .case-badge {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-blue { background: var(--primary-light); color: var(--primary); }
+    .badge-red { background: var(--danger-light); color: var(--danger); }
+    .badge-purple { background: var(--accent-light); color: var(--accent); }
+    .badge-green { background: var(--success-light); color: var(--success); }
+    .badge-amber { background: var(--warning-light); color: var(--warning); }
+
+    .case-detail {
+      display: none;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .case-detail.open {
+      display: block;
+    }
+
+    /* Dilemma Tabs & Choice Cards */
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .subtab-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .subtab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    @media (max-width: 700px) {
+      .choice-grid { grid-template-columns: 1fr; }
+    }
+
+    .choice-btn {
+      text-align: left;
+      padding: 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .choice-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .choice-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .choice-sub {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .reveal-box {
+      display: none;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      font-size: 0.92rem;
+    }
+
+    .reveal-box.visible {
+      display: block;
+    }
+
+    /* Classroom Vote Counter */
+    .vote-counter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    /* Forms & Textareas */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .form-control, textarea.form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      transition: border-color 0.15s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    textarea.form-control {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    /* Checklist & Chips */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+    }
+
+    .check-item input[type="checkbox"] {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .chip-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* LIME Simulator */
+    .lime-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 52px);
+      gap: 4px;
+      padding: 10px;
+      background: #0f172a;
+      border-radius: 12px;
+      width: fit-content;
+    }
+
+    .lime-cell {
+      width: 52px;
+      height: 52px;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      transition: all 0.15s ease;
+    }
+
+    .lime-cell.masked {
+      opacity: 0.22;
+      filter: grayscale(1);
+    }
+
+    .lime-cell.important {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.4);
+    }
+
+    /* Webtoon 4-cut Canvas */
+    .storyboard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .storyboard-grid { grid-template-columns: 1fr; }
+    }
+
+    .cut-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--surface-alt);
+    }
+
+    .cut-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .cut-canvas {
+      width: 100%;
+      height: 210px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      cursor: crosshair;
+      touch-action: none;
+      display: block;
+    }
+
+    .draw-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #cbd5e1;
+      cursor: pointer;
+    }
+
+    .color-dot.active {
+      box-shadow: 0 0 0 2px var(--primary);
+      transform: scale(1.12);
+    }
+
+    /* Emoji Rating */
+    .rating-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .rate-btn {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .rate-btn.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Passage box */
+    .passage-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 0 12px 12px 0;
+      font-size: 0.93rem;
+      margin-bottom: 14px;
+    }
+
+    .section-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      gap: 12px;
+    }
+
+    /* Motion Graphics Stage */
+    .mg-stage {
+      position: relative;
+      background: radial-gradient(circle at 20% 20%, #1e293b 0%, #0f172a 65%, #020617 100%);
+      color: #f8fafc;
+      border-radius: 20px;
+      padding: 28px;
+      min-height: 470px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #334155;
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
+    }
+
+    .mg-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 36px 36px;
+      animation: mgGridMove 18s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes mgGridMove {
+      from { background-position: 0 0; }
+      to { background-position: 36px 36px; }
+    }
+
+    .mg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(46px);
+      opacity: 0.35;
+      pointer-events: none;
+      animation: mgFloat 8s ease-in-out infinite alternate;
+    }
+
+    .mg-orb-1 { width: 240px; height: 240px; background: #3b82f6; top: -60px; right: -40px; }
+    .mg-orb-2 { width: 200px; height: 200px; background: #a855f7; bottom: -50px; left: -30px; animation-delay: 2s; }
+
+    @keyframes mgFloat {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(18px, -14px) scale(1.1); }
+    }
+
+    .mg-hud {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding-bottom: 12px;
+    }
+
+    .mg-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .mg-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 18px;
+    }
+
+    .mg-eq span {
+      width: 3px;
+      height: 4px;
+      background: #38bdf8;
+      border-radius: 2px;
+      transition: height 0.12s ease;
+    }
+
+    .mg-eq.playing span {
+      animation: eqBounce 0.6s ease-in-out infinite alternate;
+    }
+
+    .mg-eq.playing span:nth-child(2) { animation-delay: 0.15s; background: #818cf8; }
+    .mg-eq.playing span:nth-child(3) { animation-delay: 0.3s; background: #f472b6; }
+    .mg-eq.playing span:nth-child(4) { animation-delay: 0.1s; background: #34d399; }
+    .mg-eq.playing span:nth-child(5) { animation-delay: 0.25s; background: #fbbf24; }
+
+    @keyframes eqBounce {
+      from { height: 4px; }
+      to { height: 18px; }
+    }
+
+    .mg-viewport {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 8px;
+    }
+
+    .mg-scene {
+      display: none;
+      width: 100%;
+      max-width: 920px;
+    }
+
+    .mg-scene.active {
+      display: block;
+      animation: mgSceneIn 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes mgSceneIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .mg-kicker {
+      color: #fb7185;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .mg-headline {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 14px;
+    }
+
+    .mg-highlight {
+      color: #fb7185;
+      background: linear-gradient(90deg, #fb7185, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .mg-transform-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .mg-node {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 16px;
+      padding: 16px 20px;
+      min-width: 190px;
+      text-align: center;
+      animation: mgPop 0.6s ease backwards;
+    }
+
+    .mg-node:nth-child(3) { animation-delay: 0.25s; border-color: rgba(56, 189, 248, 0.6); background: rgba(56, 189, 248, 0.14); }
+    .mg-node:nth-child(5) { animation-delay: 0.5s; border-color: rgba(251, 113, 133, 0.6); background: rgba(251, 113, 133, 0.14); }
+
+    @keyframes mgPop {
+      from { opacity: 0; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .mg-arrow {
+      font-size: 1.6rem;
+      color: #38bdf8;
+      animation: mgPulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes mgPulse {
+      0%, 100% { opacity: 0.45; transform: translateX(0); }
+      50% { opacity: 1; transform: translateX(5px); }
+    }
+
+    .mg-chat-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mg-bubble {
+      max-width: 82%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      animation: mgSlideUp 0.5s ease backwards;
+    }
+
+    .mg-bubble.left {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .mg-bubble.right {
+      align-self: flex-end;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fef08a;
+      animation-delay: 0.35s;
+    }
+
+    @keyframes mgSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .mg-controls {
+      position: relative;
+      z-index: 2;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mg-progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mg-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #fb7185);
+      transition: width 0.2s linear;
+    }
+
+    .mg-btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mg-scene-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mg-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mg-pill.active {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* Print Styles */
+    @media print {
+      .topbar, .section-footer-nav, .draw-toolbar, .btn, .subtabs {
+        display: none !important;
+      }
+      .section-panel {
+        display: block !important;
+        page-break-after: always;
+      }
+      body {
+        background: #fff;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">고등학교 인공지능 기초</span>
+        <div>
+          <div class="brand-title">2-2. 인공지능의 편향과 딜레마</div>
+          <div class="brand-sub">Ⅲ. 인공지능의 사회적 영향 · 인터랙티브 수업 워크북 (150~163쪽 연계)</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-sm" onclick="window.print()">🖨️ 활동지 인쇄 / PDF 저장</button>
+        <button class="btn btn-sm" onclick="resetAllData()">🔄 작성 내용 초기화</button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs-wrap" aria-label="수업 단계">
+      <button class="nav-tab active" data-tab="intro"><span class="tab-num">1</span>도입 · 학습 목표</button>
+      <button class="nav-tab" data-tab="bias"><span class="tab-num">2</span>인공지능의 편향</button>
+      <button class="nav-tab" data-tab="dilemma"><span class="tab-num">3</span>윤리적 딜레마</button>
+      <button class="nav-tab" data-tab="competency"><span class="tab-num">4</span>AI 역량 키우기 · 선택 활동</button>
+      <button class="nav-tab" data-tab="creative"><span class="tab-num">5</span>창의·융합 활동 (웹툰)</button>
+      <button class="nav-tab" data-tab="motion"><span class="tab-num">6</span>인공지능 투닝 전문가 (모션)</button>
+      <button class="nav-tab" data-tab="quiz"><span class="tab-num">7</span>단원정리 (평가·제출)</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 1. INTRO ==================== -->
+    <section id="tab-intro" class="section-panel active">
+      <div class="hero">
+        <div class="hero-kicker">Ⅲ. 인공지능의 사회적 영향 &gt; 2. 인공지능과 윤리 &gt; 2-2</div>
+        <h1>인공지능의 편향과 딜레마</h1>
+        <p>인공지능은 정말 언제나 객관적이고 공정할까요? 데이터와 알고리즘에 숨어 있는 <strong>편향</strong>을 탐색하고, 정답이 하나로 정해지지 않은 <strong>윤리적 딜레마</strong> 상황에서 우리가 세워야 할 기준을 함께 고민해 봅시다.</p>
+        <div class="keyword-row">
+          <span class="keyword-pill">#학습_데이터_편향</span>
+          <span class="keyword-pill">#알고리즘_편향</span>
+          <span class="keyword-pill">#트롤리_딜레마</span>
+          <span class="keyword-pill">#모럴_머신</span>
+          <span class="keyword-pill">#책임성_공정성_투명성</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🎯 이번 단원의 학습 목표</h2>
+              <p class="card-desc">수업을 통해 달성해야 할 목표를 확인해 보세요.</p>
+            </div>
+            <span class="page-tag">150쪽</span>
+          </div>
+          <div class="check-list">
+            <label class="check-item">
+              <input type="checkbox" class="persist-check" data-key="goal_1" />
+              <span><strong>목표 1.</strong> 인공지능 편향의 문제점을 탐색할 수 있다.</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" class="persist-check" data-key="goal_2" />
+              <span><strong>목표 2.</strong> 윤리적 딜레마 상황을 인공지능 윤리 관점에서 분석할 수 있다.</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">💡 생각 열기 워밍업</h2>
+              <p class="card-desc">수업 시작 전, 나의 직관적인 생각을 선택해 보세요.</p>
+            </div>
+            <span class="page-tag">도입 투표</span>
+          </div>
+          <p style="font-size:0.93rem; margin-bottom:10px;"><strong>질문:</strong> 기업에서 AI 면접관이 지원자의 얼굴 표정과 목소리 톤만으로 합격 점수를 매긴다면, 공정하다고 볼 수 있을까요?</p>
+          <div class="choice-grid" style="margin-bottom:8px;">
+            <button class="choice-btn" onclick="selectWarmup('fair', this)">
+              <div class="choice-title">🤖 공정한 편이다</div>
+              <div class="choice-sub">사람보다 일관된 기준으로 빠르게 평가할 수 있다.</div>
+            </button>
+            <button class="choice-btn" onclick="selectWarmup('unfair', this)">
+              <div class="choice-title">⚠️ 불공정할 수 있다</div>
+              <div class="choice-sub">외적 속성으로 업무 역량을 평가하면 편향이 생긴다.</div>
+            </button>
+          </div>
+          <div id="warmup-feedback" class="reveal-box"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">🗺️ 오늘의 수업 로드맵</h2>
+        <div class="grid-3" style="margin-top:14px;">
+          <div class="case-card">
+            <span class="case-badge badge-blue">활동 1 (150~151, 154쪽)</span>
+            <strong>인공지능의 편향 탐색</strong>
+            <p style="font-size:0.87rem; color:var(--text-muted);">인간 vs AI 편향 비교, 편향 시뮬레이터 체험, AI 면접관·킬러 로봇·생성형 AI 사례 및 챗봇 분석</p>
+          </div>
+          <div class="case-card">
+            <span class="case-badge badge-purple">활동 2 (152~155쪽)</span>
+            <strong>윤리적 딜레마와 토론</strong>
+            <p style="font-size:0.87rem; color:var(--text-muted);">트롤리·자율주행 딜레마 시뮬레이션, 마크 하우저·MIT 모럴 머신 비교, 운전자 vs 보행자 모둠 토론</p>
+          </div>
+          <div class="case-card">
+            <span class="case-badge badge-green">활동 3 (160~163쪽)</span>
+            <strong>AI 역량 · 선택 · 창의융합</strong>
+            <p style="font-size:0.87rem; color:var(--text-muted);">범죄 예측 CCTV 토론, 보충('미래의 나')/심화(LIME XAI) 활동, 4컷 AI 윤리 웹툰 제작</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-footer-nav">
+        <span></span>
+        <button class="btn btn-primary" onclick="goTab('bias')">다음: 2. 인공지능의 편향 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. BIAS ==================== -->
+    <section id="tab-bias" class="section-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">📊 &lt;표 Ⅲ-1&gt; 인간과 인공지능의 편향 비교</h2>
+            <p class="card-desc">각 행을 클릭하여 핵심 차이점을 강조하고 살펴보세요.</p>
+          </div>
+          <span class="page-tag">150쪽</span>
+        </div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:18%;">항목</th>
+              <th style="width:41%;">인간의 편향</th>
+              <th style="width:41%;">인공지능의 편향</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="clickable-row" onclick="this.classList.toggle('highlighted')">
+              <td><strong>편향의 근본적 이유</strong></td>
+              <td>경험, 문화, 교육, 사회적 환경을 통한 학습</td>
+              <td><strong>학습 데이터</strong>와 <strong>알고리즘</strong>에 기반해 학습</td>
+            </tr>
+            <tr class="clickable-row" onclick="this.classList.toggle('highlighted')">
+              <td><strong>편향의 변경 가능성</strong></td>
+              <td>시간과 경험에 따라 의견과 인식이 변할 수 있다.</td>
+              <td>데이터 또는 알고리즘이 변경되지 않는 한 <strong>동일한 패턴</strong>을 보인다.</td>
+            </tr>
+            <tr class="clickable-row" onclick="this.classList.toggle('highlighted')">
+              <td><strong>인식 및 수정 가능성</strong></td>
+              <td>자신의 편향을 인식하기 어렵고 자각 및 교육을 통해 수정할 수 있다.</td>
+              <td>결과가 편향적으로 나오는 현상을 통해 인식할 수 있고, <strong>데이터와 알고리즘 변경</strong>으로 수정할 수 있다.</td>
+            </tr>
+            <tr class="clickable-row" onclick="this.classList.toggle('highlighted')">
+              <td><strong>편향의 영향력</strong></td>
+              <td>개인이나 집단의 행동, 선택, 판단에 영향을 줄 수 있다.</td>
+              <td><strong>다양한 프로그램, 서비스, 시스템</strong>에 광범위하게 영향을 줄 수 있다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🧪 학습 데이터 &amp; 알고리즘 편향 시뮬레이터</h2>
+            <p class="card-desc">과거 채용 데이터의 성별/집단 비율과 외적 속성 가중치를 조절해 AI 면접관의 판단이 어떻게 왜곡되는지 확인해 보세요.</p>
+          </div>
+          <span class="page-tag">개념 체험</span>
+        </div>
+        <div class="sim-box">
+          <div class="slider-row">
+            <label for="bias-data-slider">학습 데이터 내 A집단 비율: <strong id="bias-data-val">80%</strong></label>
+            <input type="range" id="bias-data-slider" min="10" max="90" value="80" oninput="updateBiasSim()" />
+          </div>
+          <div class="slider-row">
+            <label for="bias-algo-slider">외적 속성(표정·목소리) 가중치: <strong id="bias-algo-val">60%</strong></label>
+            <input type="range" id="bias-algo-slider" min="0" max="100" value="60" oninput="updateBiasSim()" />
+          </div>
+          <div style="margin-top:12px;">
+            <div style="font-size:0.88rem; font-weight:700;">AI 예측 합격 추천 비율 (동일한 직무 역량 기준)</div>
+            <div class="bar-track">
+              <div id="sim-bar-a" class="bar-fill-a" style="width:74%;">A집단 74%</div>
+              <div id="sim-bar-b" class="bar-fill-b" style="width:26%;">B집단 26%</div>
+            </div>
+            <p id="sim-diagnosis" style="font-size:0.88rem; color:var(--danger); font-weight:600; margin-top:6px;"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🔍 편향에 따른 윤리적 쟁점 사례 3가지</h2>
+            <p class="card-desc">각 사례의 버튼을 눌러 구체적인 윤리적 문제점을 확인해 보세요.</p>
+          </div>
+          <span class="page-tag">151쪽</span>
+        </div>
+        <div class="grid-3">
+          <div class="case-card">
+            <span class="case-badge badge-blue">사례 1</span>
+            <h3>인공지능 면접관</h3>
+            <p style="font-size:0.88rem; color:var(--text-muted);">비대면·경제성 이유로 도입되어 얼굴 표정·음성 등을 분석하지만, 평가 기준이 불투명합니다.</p>
+            <button class="btn btn-sm" onclick="toggleDetail('case-1', this)">윤리적 문제점 보기 ▼</button>
+            <div id="case-1" class="case-detail">
+              <strong>문제점:</strong> 특정 성별, 인종, 연령대, 지역, 외모, 목소리 등 <strong>외적인 속성으로 불리하게 평가</strong>될 수 있습니다. 차별과 불평등이 심화되고 잠재적 인재를 놓칠 위험이 있습니다.
+            </div>
+          </div>
+
+          <div class="case-card">
+            <span class="case-badge badge-red">사례 2</span>
+            <h3>킬러 로봇 (자율 무기)</h3>
+            <p style="font-size:0.88rem; color:var(--text-muted);">사람의 개입 없이 자율적으로 공격·방어하는 군사 인공지능 무기 시스템입니다.</p>
+            <button class="btn btn-sm" onclick="toggleDetail('case-2', this)">윤리적 문제점 보기 ▼</button>
+            <div id="case-2" class="case-detail">
+              <strong>문제점:</strong> 로봇이 타깃 대상을 <strong>잘못 학습하면 특정 집단에 대한 무차별적 공격</strong>이나 과도한 공격성을 보일 수 있습니다. 잘못된 목표를 공격하거나 인명 피해로 이어질 위험이 큽니다.
+            </div>
+          </div>
+
+          <div class="case-card">
+            <span class="case-badge badge-purple">사례 3</span>
+            <h3>생성형 인공지능</h3>
+            <p style="font-size:0.88rem; color:var(--text-muted);">텍스트·이미지·영상(딥페이크)을 생성합니다. 고인 복원 등 긍정적 활용과 악용이 공존합니다.</p>
+            <button class="btn btn-sm" onclick="toggleDetail('case-3', this)">윤리적 문제점 보기 ▼</button>
+            <div id="case-3" class="case-detail">
+              <strong>문제점:</strong> 특정 집단의 가치관이나 이익이 반영될 수 있으며, 가짜 뉴스·언론 조작·타인 얼굴 합성·음란물 생성 및 개인정보 유출로 <strong>사생활 침해와 사회적 혼란</strong>을 일으킵니다.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">✍️ 스스로 해결하기: 챗봇 편향 문제 분석</h2>
+            <p class="card-desc">지문을 읽고 인공지능 편향의 원인과 사회적 영향을 정리해 봅시다.</p>
+          </div>
+          <span class="page-tag">154쪽 · 분석/표현</span>
+        </div>
+        <div class="passage-box">
+          한 기업이 출시한 대화형 '챗봇'이 특정 계층을 대상으로 한 <strong>편향·혐오 발언</strong>으로 논란이 되었습니다. 인간은 외모나 말·행동이 유사한 인공지능을 의인화하고 감정이입하는 경향이 있어, 챗봇의 편향된 발언을 무의식적으로 수용할 수 있습니다. 특히 가치관이 형성되는 어린이와 청소년은 더 심각한 영향을 받을 수 있습니다. 과거 구글·마이크로소프트 사례처럼 편향된 데이터를 학습하면 결과도 편향되므로, 학습 데이터의 신중한 검토와 정제가 필요합니다.
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="self-q1">1. 편향이 사회적인 문제가 되는 이유를 써 보자.</label>
+          <textarea id="self-q1" class="form-control persist-input" data-key="self_q1" placeholder="예: 사용자가 AI의 편향된 발언을 무의식적으로 수용해 차별과 혐오가 확산될 수 있고, 특히 청소년에게 잘못된 가치관을 심어줄 수 있기 때문이다."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="self-q2">2. 인공지능이 혐오적이거나 편향된 발언을 하는 이유는 무엇인지 써 보자.</label>
+          <textarea id="self-q2" class="form-control persist-input" data-key="self_q2" placeholder="예: 학습 데이터에 편향되거나 혐오적인 표현이 포함되어 있었고, 이를 충분히 검토·정제하지 않은 채 학습했기 때문이다."></textarea>
+        </div>
+        <label class="check-item">
+          <input type="checkbox" class="persist-check" data-key="self_eval" />
+          <span><strong>성취도 확인:</strong> 인공지능 편향의 문제점을 설명할 수 있는가? (예)</span>
+        </label>
+      </div>
+
+      <div class="section-footer-nav">
+        <button class="btn" onclick="goTab('intro')">← 이전: 도입</button>
+        <button class="btn btn-primary" onclick="goTab('dilemma')">다음: 3. 윤리적 딜레마 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. DILEMMA ==================== -->
+    <section id="tab-dilemma" class="section-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">⚖️ 윤리적 딜레마 시뮬레이터</h2>
+            <p class="card-desc">3가지 딜레마 상황에서 나의 선택을 고르고, 실제 연구 결과(마크 하우저, MIT 모럴 머신)와 비교해 보세요.</p>
+          </div>
+          <span class="page-tag">152~153쪽</span>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab-btn active" onclick="switchDilemma(1, this)">사례 1: 트롤리 (선로 전환기)</button>
+          <button class="subtab-btn" onclick="switchDilemma(2, this)">사례 2: 트롤리 (육교)</button>
+          <button class="subtab-btn" onclick="switchDilemma(3, this)">사례 3: 자율주행 자동차</button>
+        </div>
+
+        <!-- Dilemma 1 -->
+        <div id="dilemma-1" class="dilemma-pane">
+          <p><strong>상황:</strong> 브레이크가 고장 난 트롤리가 5명이 일하고 있는 선로를 향해 달려가고 있습니다. 당신 옆에는 선로를 바꿀 수 있는 전환기가 있고, 다른 선로에는 1명이 있습니다.</p>
+          <div class="choice-grid">
+            <button class="choice-btn" onclick="chooseDilemma(1, 'pull', this)">
+              <div class="choice-title">🔀 선로 전환기를 당긴다 (찬성)</div>
+              <div class="choice-sub">1명이 희생되지만 5명을 구한다.</div>
+            </button>
+            <button class="choice-btn" onclick="chooseDilemma(1, 'stay', this)">
+              <div class="choice-title">✋ 그대로 둔다 (반대)</div>
+              <div class="choice-sub">인위적으로 1명을 희생시키지 않는다.</div>
+            </button>
+          </div>
+          <div id="dilemma-res-1" class="reveal-box">
+            <strong>📊 마크 하우저(2007, 5,000명 대상 온라인 설문) 결과:</strong><br />
+            성별·교육·문화적 차이와 무관하게 <strong>89%가 선로 전환기를 당기는 데 찬성</strong>했습니다.<br />
+            <em>원인 분석:</em> 6명 모두 이미 철길 위에 있어 누군가의 죽음이 불가피하며, 전환기를 당기는 행위가 직접적으로 사람을 죽인다는 느낌이 덜하기 때문입니다.
+          </div>
+        </div>
+
+        <!-- Dilemma 2 -->
+        <div id="dilemma-2" class="dilemma-pane" style="display:none;">
+          <p><strong>상황:</strong> 선로에 5명이 있습니다. 당신은 선로 위 육교에 서 있고, 옆에는 트롤리를 멈출 수 있을 만큼 체격이 큰 사람 1명이 있습니다. 그를 선로 위로 밀면 트롤리가 멈춰 5명을 구할 수 있습니다.</p>
+          <div class="choice-grid">
+            <button class="choice-btn" onclick="chooseDilemma(2, 'push', this)">
+              <div class="choice-title">🖐️ 육교 위 1명을 민다 (찬성)</div>
+              <div class="choice-sub">결과적으로 1명이 희생되고 5명이 산다.</div>
+            </button>
+            <button class="choice-btn" onclick="chooseDilemma(2, 'nopush', this)">
+              <div class="choice-title">🚫 밀지 않는다 (반대)</div>
+              <div class="choice-sub">타인의 죽음에 직접 개입할 수 없다.</div>
+            </button>
+          </div>
+          <div id="dilemma-res-2" class="reveal-box">
+            <strong>📊 마크 하우저(2007, 5,000명 대상 온라인 설문) 결과:</strong><br />
+            사례 1과 결과(5명 생존 vs 1명 희생)는 같지만, <strong>오직 11%만 찬성</strong>했습니다!<br />
+            <em>원인 분석:</em> 육교 위 사람은 원래 죽음이 불가피한 상태가 아니었고, 내가 <strong>직접적으로 개입</strong>하여 타인을 희생시킨다는 심리적 부담이 크기 때문입니다.
+          </div>
+        </div>
+
+        <!-- Dilemma 3 -->
+        <div id="dilemma-3" class="dilemma-pane" style="display:none;">
+          <p><strong>상황:</strong> 이번에는 선택의 주체가 사람이 아니라 <strong>인공지능(자율주행 자동차)</strong>입니다. 고속 주행 중 브레이크 고장으로 충돌이 불가피한 상황에서, 도로 앞에 노인과 어린아이가 있습니다.</p>
+          <div class="grid-3" style="margin:14px 0;">
+            <button class="choice-btn" onclick="chooseDilemma(3, 'age', this)">
+              <div class="choice-title">👶 어린아이 우선 구조</div>
+              <div class="choice-sub">앞으로 살아갈 날이 더 많은 생명을 우선한다.</div>
+            </button>
+            <button class="choice-btn" onclick="chooseDilemma(3, 'elder', this)">
+              <div class="choice-title">🧓 노인 우선 / 동일 기준</div>
+              <div class="choice-sub">연장자 보호 또는 모든 생명의 가치는 같다.</div>
+            </button>
+            <button class="choice-btn" onclick="chooseDilemma(3, 'random', this)">
+              <div class="choice-title">🎲 무작위 선택</div>
+              <div class="choice-sub">특정 기준 차별 없이 동등하게 확률에 맡긴다.</div>
+            </button>
+          </div>
+          <div id="dilemma-res-3" class="reveal-box">
+            <strong>🌍 MIT 모럴 머신 연구 (교과서 표기: 2008년, 전 세계 230만 명 대상):</strong><br />
+            • <strong>전체 구조 우선순위 상위:</strong> 1위 유모차 끄는 사람, 2위 소녀, 3위 소년, 4위 임신 여성 … (15~16위 노년 남·여, 18위 범죄자)<br />
+            • <strong>문화권별 차이:</strong> 북미·유럽은 <strong>어린아이 우선</strong> 경향이 강했고, 동방 국가는 <strong>노인 우선</strong> 경향이 상대적으로 높게 나타났습니다.
+          </div>
+        </div>
+
+        <!-- Classroom Live Counter -->
+        <div class="vote-counter">
+          <strong style="font-size:0.88rem;">🏫 우리 반 실시간 손들기 투표:</strong>
+          <button class="btn btn-sm" onclick="addVote('A')">선택 A (+1) : <span id="vote-a">0</span>명</button>
+          <button class="btn btn-sm" onclick="addVote('B')">선택 B (+1) : <span id="vote-b">0</span>명</button>
+          <button class="btn btn-sm" onclick="resetVotes()">투표 초기화</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🧭 윤리적 딜레마 해결 시 고려할 5가지 질문</h2>
+            <p class="card-desc">모둠 토론 전, 스스로 체크하며 판단 기준을 세워 봅시다.</p>
+          </div>
+          <span class="page-tag">154쪽</span>
+        </div>
+        <div class="check-list">
+          <label class="check-item"><input type="checkbox" class="persist-check" data-key="q5_1" /><span>1. 행동의 결과가 <strong>공정할까?</strong></span></label>
+          <label class="check-item"><input type="checkbox" class="persist-check" data-key="q5_2" /><span>2. 어떤 <strong>방법</strong>으로 결정해야 할까?</span></label>
+          <label class="check-item"><input type="checkbox" class="persist-check" data-key="q5_3" /><span>3. <strong>누구를 먼저 구해야</strong> 할까?</span></label>
+          <label class="check-item"><input type="checkbox" class="persist-check" data-key="q5_4" /><span>4. <strong>누구의 이익</strong>을 먼저 고려해야 할까?</span></label>
+          <label class="check-item"><input type="checkbox" class="persist-check" data-key="q5_5" /><span>5. <strong>사회적 합의</strong>를 이루었을까?</span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🗣️ 함께 해결하기: 운전자 vs 보행자 모둠 토론</h2>
+            <p class="card-desc">자율주행 자동차가 신호 위반 보행자와 충돌 직전입니다. 피하면 가로수에 부딪혀 운전자가 크게 다치고, 피하지 않으면 보행자가 크게 다칩니다.</p>
+          </div>
+          <span class="page-tag">155쪽 · 분석/토론</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="sim-box" style="margin-top:0;">
+            <h4 style="margin-bottom:8px;">🚗 입장 A: 운전자의 안전이 중요하다</h4>
+            <button class="btn btn-sm" style="margin-bottom:8px;" onclick="toggleDetail('hint-a', this)">예시 근거 보기 ▼</button>
+            <div id="hint-a" class="case-detail" style="margin-bottom:8px;">
+              예시 근거: 자율주행 자동차는 기본적으로 차량을 구매해 탑승한 운전자를 보호하는 데 초점을 맞춰야 하며, 보행자가 신호를 위반한 상황이다.
+            </div>
+            <textarea class="form-control persist-input" data-key="debate_a" placeholder="입장 A의 근거를 작성하세요."></textarea>
+          </div>
+
+          <div class="sim-box" style="margin-top:0;">
+            <h4 style="margin-bottom:8px;">🚶 입장 B: 보행자의 안전이 중요하다</h4>
+            <button class="btn btn-sm" style="margin-bottom:8px;" onclick="toggleDetail('hint-b', this)">예시 근거 보기 ▼</button>
+            <div id="hint-b" class="case-detail" style="margin-bottom:8px;">
+              예시 근거: 보행자는 철제 차체로 보호받는 탑승자에 비해 훨씬 취약한 상태에 있으므로, 사회적 약자·외부 보행자의 안전을 더 중요시해야 한다.
+            </div>
+            <textarea class="form-control persist-input" data-key="debate_b" placeholder="입장 B의 근거를 작성하세요."></textarea>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:14px;">
+          <label class="form-label" for="debate-conclusion">우리 모둠의 최종 결론 및 이유</label>
+          <textarea id="debate-conclusion" class="form-control persist-input" data-key="debate_conclusion" placeholder="토론을 거쳐 도출한 우리 모둠의 결론을 적어 보세요."></textarea>
+        </div>
+
+        <label class="check-item">
+          <input type="checkbox" class="persist-check" data-key="dilemma_eval" />
+          <span><strong>성취도 확인:</strong> 윤리적 딜레마 상황을 인공지능 윤리 관점에서 분석할 수 있는가? (예)</span>
+        </label>
+      </div>
+
+      <div class="section-footer-nav">
+        <button class="btn" onclick="goTab('bias')">← 이전: 인공지능의 편향</button>
+        <button class="btn btn-primary" onclick="goTab('competency')">다음: 4. AI 역량 키우기 · 선택 활동 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. AI COMPETENCY & ELECTIVE ==================== -->
+    <section id="tab-competency" class="section-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🛡️ AI 역량 키우기: 인공지능 범죄 예측 CCTV 토론</h2>
+            <p class="card-desc">사례를 읽고 지식·이해, 과정·기능, 가치·태도 관점에서 문제를 분석해 봅시다.</p>
+          </div>
+          <span class="page-tag">160쪽</span>
+        </div>
+
+        <div class="passage-box">
+          최근 한 도시에서는 묻지마 범죄와 같은 악성 범죄 예방과 효율적인 범죄자 검거를 위해 <strong>인공지능 기반의 CCTV 분석 시스템</strong>을 도입하였다. 이 시스템은 CCTV 영상을 분석하여 의심스러운 복장이나 행동을 감지하고, 범죄가 일어나기 전에 미리 예측하여 검거할 수 있도록 돕는다. 이러한 범죄 예측 시스템으로 한 해 동안 <strong>범죄 발생률이 70%나 감소</strong>하였다.
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="comp-q1">1. [지식·이해] 의심스러운 복장이나 행동을 판단하는 기준에 편향이 있을 경우, 어떤 문제나 논란이 발생할지 적어 보자.</label>
+          <textarea id="comp-q1" class="form-control persist-input" data-key="comp_q1" placeholder="예: 특정 옷차림, 연령대, 외모나 지역에 대한 편향이 학습되면 무고한 시민이 잠재적 범죄자로 오인·검문당하는 차별 논란이 발생한다."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="comp-q2">2. [과정·기능] '대중의 안전'과 '개인의 자유(사생활)' 중 더 중요하다고 생각되는 것을 적고, 그 이유를 적어 보자.</label>
+          <textarea id="comp-q2" class="form-control persist-input" data-key="comp_q2" placeholder="나의 선택(대중의 안전 / 개인의 자유)과 근거를 작성하세요."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="comp-q3">3. [가치·태도] 범죄 예측 시스템이 책임성, 공정성, 투명성을 확보하기 위한 방안을 제시해 보자.</label>
+          <textarea id="comp-q3" class="form-control persist-input" data-key="comp_q3" placeholder="예: 판별 기준과 데이터 정제 과정 공개(투명성), 편향 점검 감사(공정성), 오인 검거 시 책임 주체 명시(책임성)"></textarea>
+        </div>
+
+        <div class="sim-box">
+          <strong>✅ 내 실력 점검하기</strong> — 체크 결과에 따라 아래 선택 활동(보충/심화)을 추천해 드립니다!
+          <div class="check-list" style="margin-top:10px;">
+            <label class="check-item"><input type="checkbox" class="persist-check level-check" data-key="lvl_1" onchange="updateLevelTrack()" /><span>인공지능 편향의 문제점을 사례를 들어 설명할 수 있다.</span></label>
+            <label class="check-item"><input type="checkbox" class="persist-check level-check" data-key="lvl_2" onchange="updateLevelTrack()" /><span>윤리적 딜레마 상황에서 다양한 이해관계자의 입장을 분석할 수 있다.</span></label>
+            <label class="check-item"><input type="checkbox" class="persist-check level-check" data-key="lvl_3" onchange="updateLevelTrack()" /><span>책임성·공정성·투명성 관점에서 해결 방안을 제시할 수 있다.</span></label>
+          </div>
+          <div id="level-recommend" style="margin-top:12px; font-weight:700; color:var(--primary);"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- 보충 활동 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🌱 선택 활동 (보충): '미래의 나' 예측 AI</h2>
+              <p class="card-desc">제시어를 클릭해 답안에 활용하면서 윤리적 문제를 정리해 보세요.</p>
+            </div>
+            <span class="page-tag">161쪽 · 보충</span>
+          </div>
+          <p style="font-size:0.9rem; margin-bottom:10px;">
+            과거 데이터와 현재 행동 패턴·선호도를 분석해 <strong>10년 후의 나의 모습과 직업을 예측</strong>해 주는 인공지능 서비스가 개발되었습니다. 어떤 윤리적 문제가 있을까요?
+          </p>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <span style="font-size:0.82rem; color:var(--text-muted); align-self:center;">제시어 삽입:</span>
+            <button class="chip-btn" onclick="insertKeyword('supp-ans', '편향')">+ 편향</button>
+            <button class="chip-btn" onclick="insertKeyword('supp-ans', '윤리적 딜레마')">+ 윤리적 딜레마</button>
+            <button class="chip-btn" onclick="insertKeyword('supp-ans', '사회적 책임')">+ 사회적 책임</button>
+          </div>
+          <textarea id="supp-ans" class="form-control persist-input" data-key="supp_ans" style="min-height:140px;" placeholder="제시어(편향, 윤리적 딜레마, 사회적 책임)를 포함하여 생각을 적어 보세요."></textarea>
+        </div>
+
+        <!-- 심화 활동 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🔬 선택 활동 (심화): XAI &amp; LIME 원리 체험</h2>
+              <p class="card-desc">설명 가능한 인공지능(LIME)이 이미지의 어떤 영역(슈퍼픽셀)을 보고 판단하는지 눌러서 가려 보세요.</p>
+            </div>
+            <span class="page-tag">161쪽 · 심화</span>
+          </div>
+          <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;">
+            아래 4×4 이미지 영역(개구리 사진 예시)을 클릭해 마스킹(가리기)하면서 AI의 <strong>'개구리' 예측 신뢰도</strong> 변화를 관찰해 보세요. 초록 테두리는 LIME이 찾아낸 핵심 근거 영역입니다.
+          </p>
+          <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
+            <div id="lime-grid" class="lime-grid"></div>
+            <div style="flex:1; min-width:180px;">
+              <div style="font-size:0.9rem; font-weight:700;">AI 예측: 개구리 🐸</div>
+              <div style="font-size:1.5rem; font-weight:800; color:var(--success); margin:4px 0;" id="lime-conf">96%</div>
+              <p id="lime-explain" style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">핵심 영역(눈·얼굴·피부 무늬)이 잘 보여 높은 신뢰도로 판단합니다.</p>
+              <button class="btn btn-sm" onclick="resetLime()">원본 이미지 복원</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-footer-nav">
+        <button class="btn" onclick="goTab('dilemma')">← 이전: 윤리적 딜레마</button>
+        <button class="btn btn-primary" onclick="goTab('creative')">다음: 5. 창의·융합 활동 (웹툰) →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 5. CREATIVE CONVERGENCE ==================== -->
+    <section id="tab-creative" class="section-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🎨 협력적 창의·융합 활동: 인공지능 윤리에 관한 탐색</h2>
+            <p class="card-desc">모둠별로 인공지능 윤리 이슈를 선정하고, 해결 방안을 담은 4컷 웹툰을 제작해 봅시다.</p>
+          </div>
+          <span class="page-tag">162~163쪽</span>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="sim-box" style="margin-top:0; margin-bottom:18px;">
+          <h3 style="margin-bottom:10px;">1단계. 주제 선정하기 (질문 상자 추첨)</h3>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="group-name">모둠명</label>
+              <input id="group-name" class="form-control persist-input" data-key="group_name" placeholder="예: 3모둠 AI 가디언즈" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="group-members">모둠원 및 역할</label>
+              <input id="group-members" class="form-control persist-input" data-key="group_members" placeholder="예: 김OO(스토리), 이OO(그림), 박OO(발표)" />
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top:10px;">
+            <input id="qbox-1" class="form-control persist-input" data-key="qbox_1" value="인공지능 활용으로 생긴 오류의 책임은 누구에게 있을까?" />
+            <input id="qbox-2" class="form-control persist-input" data-key="qbox_2" placeholder="질문 2를 입력하세요 (예: 딥페이크 피해는 어떻게 막을까?)" />
+            <input id="qbox-3" class="form-control persist-input" data-key="qbox_3" placeholder="질문 3을 입력하세요 (예: AI 면접의 편향을 줄이려면?)" />
+          </div>
+
+          <div style="display:flex; align-items:center; gap:12px; margin-top:12px; flex-wrap:wrap;">
+            <button class="btn btn-accent" onclick="drawTopic()">🎲 질문 상자에서 주제 뽑기!</button>
+            <span id="drawn-topic" style="font-weight:700; color:var(--accent);"></span>
+          </div>
+          <div class="form-group" style="margin-top:10px; margin-bottom:0;">
+            <label class="form-label" for="selected-topic">모둠이 선택한 최종 질문과 주제</label>
+            <input id="selected-topic" class="form-control persist-input" data-key="selected_topic" placeholder="뽑힌 질문 또는 모둠이 최종 선정한 주제를 적으세요." />
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="sim-box" style="margin-bottom:18px;">
+          <h3 style="margin-bottom:8px;">2단계. 해결 방안 계획 세우기 (스토리 구성)</h3>
+          <textarea id="story-plan" class="form-control persist-input" data-key="story_plan" placeholder="윤리적 이슈(문제 상황)와 이를 해결할 방법(책임성·공정성·투명성 등)이 4컷 흐름에 드러나도록 스토리를 작성해 보세요."></textarea>
+        </div>
+
+        <!-- Step 3 -->
+        <h3 style="margin-bottom:8px;">3단계. 4컷 웹툰 스토리보드 제작하기</h3>
+        <div class="draw-toolbar">
+          <span style="font-size:0.85rem; font-weight:700;">펜 색상:</span>
+          <button class="color-dot active" style="background:#0f172a;" onclick="setBrush('#0f172a', this)"></button>
+          <button class="color-dot" style="background:#2563eb;" onclick="setBrush('#2563eb', this)"></button>
+          <button class="color-dot" style="background:#dc2626;" onclick="setBrush('#dc2626', this)"></button>
+          <button class="color-dot" style="background:#059669;" onclick="setBrush('#059669', this)"></button>
+          <button class="color-dot" style="background:#d97706;" onclick="setBrush('#d97706', this)"></button>
+          <button class="color-dot" style="background:#ffffff;" title="지우개" onclick="setBrush('#ffffff', this)"></button>
+          <label style="font-size:0.84rem; margin-left:8px;">굵기:
+            <input type="range" id="brush-size" min="2" max="16" value="4" style="vertical-align:middle;" />
+          </label>
+          <button class="btn btn-sm" style="margin-left:auto;" onclick="downloadWebtoon()">💾 4컷 웹툰 이미지(PNG) 저장</button>
+        </div>
+
+        <div class="storyboard-grid">
+          <div class="cut-box">
+            <div class="cut-header">
+              <strong>1컷 (문제 상황 도입)</strong>
+              <button class="btn btn-sm" onclick="clearCut(1)">지우기</button>
+            </div>
+            <canvas id="cut-canvas-1" class="cut-canvas" width="480" height="210"></canvas>
+            <input class="form-control persist-input" style="margin-top:8px;" data-key="cut_cap_1" placeholder="1컷 대사/설명 입력" />
+          </div>
+
+          <div class="cut-box">
+            <div class="cut-header">
+              <strong>2컷 (윤리적 갈등 발생)</strong>
+              <button class="btn btn-sm" onclick="clearCut(2)">지우기</button>
+            </div>
+            <canvas id="cut-canvas-2" class="cut-canvas" width="480" height="210"></canvas>
+            <input class="form-control persist-input" style="margin-top:8px;" data-key="cut_cap_2" placeholder="2컷 대사/설명 입력" />
+          </div>
+
+          <div class="cut-box">
+            <div class="cut-header">
+              <strong>3컷 (해결 방안 모색)</strong>
+              <button class="btn btn-sm" onclick="clearCut(3)">지우기</button>
+            </div>
+            <canvas id="cut-canvas-3" class="cut-canvas" width="480" height="210"></canvas>
+            <input class="form-control persist-input" style="margin-top:8px;" data-key="cut_cap_3" placeholder="3컷 대사/설명 입력" />
+          </div>
+
+          <div class="cut-box">
+            <div class="cut-header">
+              <strong>4컷 (해결 및 교훈)</strong>
+              <button class="btn btn-sm" onclick="clearCut(4)">지우기</button>
+            </div>
+            <canvas id="cut-canvas-4" class="cut-canvas" width="480" height="210"></canvas>
+            <input class="form-control persist-input" style="margin-top:8px;" data-key="cut_cap_4" placeholder="4컷 대사/설명 입력" />
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="sim-box" style="margin-top:20px;">
+          <h3 style="margin-bottom:10px;">4단계. 결과 및 성찰하기 (자기 평가 / 동료 평가)</h3>
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>평가 영역</th>
+                <th>평가 기준</th>
+                <th style="width:230px;">평가</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>주제 선정</strong></td>
+                <td>인공지능 윤리에 관한 주제 선정이 적합한가?</td>
+                <td>
+                  <div class="rating-row" data-rate-key="rate_1">
+                    <button class="rate-btn" onclick="setRating('rate_1', '좋음', this)">😊 좋음</button>
+                    <button class="rate-btn" onclick="setRating('rate_1', '보통', this)">😐 보통</button>
+                    <button class="rate-btn" onclick="setRating('rate_1', '노력', this)">😟 노력</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>해결 방안 계획</strong></td>
+                <td>스토리에 윤리적 이슈와 해결 방법이 잘 드러나는가?</td>
+                <td>
+                  <div class="rating-row" data-rate-key="rate_2">
+                    <button class="rate-btn" onclick="setRating('rate_2', '좋음', this)">😊 좋음</button>
+                    <button class="rate-btn" onclick="setRating('rate_2', '보통', this)">😐 보통</button>
+                    <button class="rate-btn" onclick="setRating('rate_2', '노력', this)">😟 노력</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>웹툰 제작</strong></td>
+                <td>윤리적 이슈의 해결 방법이 잘 전달되도록 웹툰을 제작하였는가?</td>
+                <td>
+                  <div class="rating-row" data-rate-key="rate_3">
+                    <button class="rate-btn" onclick="setRating('rate_3', '좋음', this)">😊 좋음</button>
+                    <button class="rate-btn" onclick="setRating('rate_3', '보통', this)">😐 보통</button>
+                    <button class="rate-btn" onclick="setRating('rate_3', '노력', this)">😟 노력</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>결과 및 성찰</strong></td>
+                <td>모둠과 협력하여 발표하고 친구들과 공유하였는가?</td>
+                <td>
+                  <div class="rating-row" data-rate-key="rate_4">
+                    <button class="rate-btn" onclick="setRating('rate_4', '좋음', this)">😊 좋음</button>
+                    <button class="rate-btn" onclick="setRating('rate_4', '보통', this)">😐 보통</button>
+                    <button class="rate-btn" onclick="setRating('rate_4', '노력', this)">😟 노력</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-footer-nav">
+        <button class="btn" onclick="goTab('competency')">← 이전: AI 역량 키우기 · 선택 활동</button>
+        <button class="btn btn-primary" onclick="goTab('motion')">다음: 6. 인공지능 투닝 전문가 (모션 그래픽) →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 6. MOTION GRAPHICS (#p=166 / 164쪽) ==================== -->
+    <section id="tab-motion" class="section-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🎬 인공지능에 도전하는 사람들: 인공지능 투닝 전문가</h2>
+            <p class="card-desc">교과서 164쪽(뷰어 #p=166) 툰스퀘어 이호영 대표의 인터뷰 내용을 모션 그래픽과 배경음악으로 감상해 보세요.</p>
+          </div>
+          <span class="page-tag">뷰어 #p=166 · 교과서 164쪽</span>
+        </div>
+
+        <div class="mg-stage">
+          <div class="mg-grid-bg"></div>
+          <div class="mg-orb mg-orb-1"></div>
+          <div class="mg-orb mg-orb-2"></div>
+
+          <div class="mg-hud">
+            <span class="mg-badge">🤖 인공지능에 도전하는 사람들 · Scene <span id="mg-scene-num">1</span> / 5</span>
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <div id="mg-eq" class="mg-eq" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <button id="bgm-toggle-btn" class="btn btn-sm" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.28);" onclick="toggleBGM()">🔇 BGM 켜기</button>
+              <label style="font-size:0.78rem; color:#cbd5e1; display:flex; align-items:center; gap:6px;">
+                볼륨
+                <input type="range" id="bgm-volume" min="0" max="100" value="45" style="width:78px; accent-color:#38bdf8;" oninput="setBgmVolume(this.value)" />
+              </label>
+            </div>
+          </div>
+
+          <div class="mg-viewport">
+            <!-- Scene 1: Title -->
+            <div id="mg-scene-1" class="mg-scene active">
+              <div class="mg-kicker">CAREER SPOTLIGHT · 뷰어 #p=166</div>
+              <div class="mg-headline">인공지능과 콘텐츠의 관계를 연구하는<br /><span class="mg-highlight">인공지능 투닝 전문가</span></div>
+              <p style="color:#cbd5e1; font-size:1rem; max-width:680px;">
+                툰스퀘어 <strong>이호영 대표</strong>와의 대화 내용을 통해 AI 시대 콘텐츠 창작과 진로를 탐색해 봅시다.
+              </p>
+              <div class="mg-transform-box" style="justify-content:flex-start;">
+                <div class="mg-node">✍️ 나만의 스토리</div>
+                <div class="mg-arrow">➔</div>
+                <div class="mg-node">🤖 AI 투닝 기술</div>
+                <div class="mg-arrow">➔</div>
+                <div class="mg-node">🎨 누구나 웹툰 작가!</div>
+              </div>
+            </div>
+
+            <!-- Scene 2: Role Definition -->
+            <div id="mg-scene-2" class="mg-scene">
+              <div class="mg-kicker">SCENE 02 · 인공지능 투닝 전문가란?</div>
+              <div class="mg-headline">글을 <span class="mg-highlight">웹툰 그림</span>으로 변환하는 기술</div>
+              <div class="grid-2" style="margin-top:16px;">
+                <div class="mg-node" style="text-align:left;">
+                  <strong style="color:#7dd3fc;">1. 창작의 진입장벽 해소</strong>
+                  <p style="font-size:0.9rem; color:#cbd5e1; margin-top:6px;">그림 실력이 뛰어나지 않아도 <strong>나만의 이야기</strong>만 있으면 인공지능으로 누구나 웹툰을 창작할 수 있게 돕습니다.</p>
+                </div>
+                <div class="mg-node" style="text-align:left; animation-delay:0.25s;">
+                  <strong style="color:#fb7185;">2. 현업 작가 제작 시간 단축</strong>
+                  <p style="font-size:0.9rem; color:#cbd5e1; margin-top:6px;">글을 웹툰 그림으로 변환하는 AI 기술과 콘텐츠를 연구·개발해 일상생활과 창작의 가치를 높입니다.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scene 3: Motivation & Career Path -->
+            <div id="mg-scene-3" class="mg-scene">
+              <div class="mg-kicker">SCENE 03 · 도전 동기와 커리어 여정</div>
+              <div class="mg-headline">불편함을 <span class="mg-highlight">AI 기술</span>로 해결하다</div>
+              <p style="color:#cbd5e1; font-size:0.94rem; margin-bottom:14px;">
+                주 1회 연재 압박감과 ‘스토리 창작 vs 그림 표현’의 어려움을 AI와 웹툰 리소스로 해결하기 위해 창업에 도전했습니다.
+              </p>
+              <div class="mg-transform-box">
+                <div class="mg-node">
+                  <div style="font-size:0.78rem; color:#94a3b8;">STEP 1</div>
+                  <strong>OO 전자 빅스비 비전</strong>
+                  <div style="font-size:0.82rem; color:#cbd5e1; margin-top:4px;">AI 기술 가능성 경험</div>
+                </div>
+                <div class="mg-arrow">➔</div>
+                <div class="mg-node">
+                  <div style="font-size:0.78rem; color:#94a3b8;">STEP 2</div>
+                  <strong>C-lap AI 부문 리더</strong>
+                  <div style="font-size:0.82rem; color:#cbd5e1; margin-top:4px;">세상의 변화 선제적 파악</div>
+                </div>
+                <div class="mg-arrow">➔</div>
+                <div class="mg-node">
+                  <div style="font-size:0.78rem; color:#94a3b8;">STEP 3</div>
+                  <strong>툰스퀘어 ‘투닝’ 창업</strong>
+                  <div style="font-size:0.82rem; color:#cbd5e1; margin-top:4px;">AI 웹툰 창작 플랫폼 운영</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scene 4: Q&A Chat -->
+            <div id="mg-scene-4" class="mg-scene">
+              <div class="mg-kicker">SCENE 04 · 궁금이와의 Q&amp;A 대화</div>
+              <div class="mg-chat-stack">
+                <div class="mg-bubble left"><strong>궁금이:</strong> 이 일을 하게 된 동기가 무엇인가요?</div>
+                <div class="mg-bubble right"><strong>AI 투닝 전문가:</strong> 웹툰 작가 시절 주 1회 연재 압박감과 스토리를 그림으로 표현하는 어려움이 있었어요. 이를 AI 기술과 웹툰 리소스로 해결하고자 뛰어들었습니다.</div>
+                <div class="mg-bubble left" style="animation-delay:0.6s;"><strong>궁금이:</strong> 진로를 선택할 때 인공지능의 영향을 받으셨나요?</div>
+                <div class="mg-bubble right" style="animation-delay:0.9s;"><strong>AI 투닝 전문가:</strong> 빅스비 비전 개발과 C-lap AI 부문 리더 경험을 통해 인공지능이 가져올 변화를 미리 파악할 수 있었습니다.</div>
+              </div>
+            </div>
+
+            <!-- Scene 5: Advice for Students -->
+            <div id="mg-scene-5" class="mg-scene">
+              <div class="mg-kicker">SCENE 05 · 학생들에게 전하는 조언</div>
+              <div class="mg-headline">미래 AI 인재가 준비해야 할 <span class="mg-highlight">3가지</span></div>
+              <div class="grid-3" style="margin-top:14px;">
+                <div class="mg-node" style="text-align:left;">
+                  <strong style="color:#34d399;">1. 인성 교육</strong>
+                  <p style="font-size:0.86rem; color:#cbd5e1; margin-top:6px;">창업은 동업자들과 함께해야 하므로 기본적인 인성과 협업 태도가 중요합니다.</p>
+                </div>
+                <div class="mg-node" style="text-align:left; animation-delay:0.2s;">
+                  <strong style="color:#7dd3fc;">2. 분야별 전문 역량</strong>
+                  <p style="font-size:0.86rem; color:#cbd5e1; margin-top:6px;"><strong>개발:</strong> AI 기술 활용 소양·지식<br /><strong>경영:</strong> 산업 전반에 대한 통찰력</p>
+                </div>
+                <div class="mg-node" style="text-align:left; animation-delay:0.4s;">
+                  <strong style="color:#fbbf24;">3. 배움과 네트워킹</strong>
+                  <p style="font-size:0.86rem; color:#cbd5e1; margin-top:6px;">사업가 만나 습관 배우기, 다양한 특강·세미나·강연 참석 및 네트워킹!</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mg-controls">
+            <div class="mg-progress-track">
+              <div id="mg-progress-fill" class="mg-progress-fill" style="width:20%;"></div>
+            </div>
+            <div class="mg-btn-row">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="mg-play-btn" class="btn btn-primary btn-sm" onclick="toggleMotionPlay()">▶ 모션 그래픽 자동 재생 (BGM 함께)</button>
+                <button class="btn btn-sm" style="background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.25);" onclick="restartMotion()">↺ 처음부터</button>
+              </div>
+              <div class="mg-scene-pills">
+                <button class="mg-pill active" onclick="goMotionScene(1)">1. 타이틀</button>
+                <button class="mg-pill" onclick="goMotionScene(2)">2. 직업 소개</button>
+                <button class="mg-pill" onclick="goMotionScene(3)">3. 동기·커리어</button>
+                <button class="mg-pill" onclick="goMotionScene(4)">4. Q&amp;A</button>
+                <button class="mg-pill" onclick="goMotionScene(5)">5. 조언</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:20px;">
+          <label class="form-label" for="career-note">💡 나의 진로 탐색 메모 (164쪽 활동 연계)</label>
+          <textarea id="career-note" class="form-control persist-input" data-key="career_note" placeholder="인공지능 투닝 전문가 이야기를 보고 느낀 점이나, 내가 관심 있는 분야(개발/경영/콘텐츠 등)에서 AI를 어떻게 활용할 수 있을지 적어 보세요."></textarea>
+        </div>
+      </div>
+
+      <div class="section-footer-nav">
+        <button class="btn" onclick="goTab('creative')">← 이전: 창의·융합 활동 (웹툰)</button>
+        <button class="btn btn-primary" onclick="goTab('quiz')">다음: 7. 단원정리 (평가·제출) →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 7. UNIT QUIZ (#p=167 / 165쪽) ==================== -->
+    <section id="tab-quiz" class="section-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">📝 Ⅲ. 인공지능의 사회적 영향 — 단원 정리 평가</h2>
+            <p class="card-desc">학번과 이름을 입력하고 1~12번 문제를 푼 뒤 <strong>정답확인 및 점수 저장</strong>을 누르면 점수를 확인하고 구글 드라이브(<code>work1202</code>)에 학번별 구글 시트가 생성됩니다.</p>
+          </div>
+          <span class="page-tag">뷰어 #p=167 · 교과서 165쪽</span>
+        </div>
+
+        <div class="sim-box" style="margin-top:0; margin-bottom:20px;">
+          <div class="grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="quiz-student-id">학번 *</label>
+              <input id="quiz-student-id" class="form-control persist-input" data-key="quiz_student_id" placeholder="예: 20101" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="quiz-student-name">이름 *</label>
+              <input id="quiz-student-name" class="form-control persist-input" data-key="quiz_student_name" placeholder="예: 홍길동" />
+            </div>
+          </div>
+        </div>
+
+        <!-- O/X 1~2 -->
+        <h3 style="margin-bottom:10px;">[O, X 표기] 다음 중 옳은 설명은 O표, 옳지 않은 것은 X표를 해 보시오.</h3>
+        <div class="case-card" style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <strong>1. 인공지능은 다양한 분야와 융합하여 사회 전반에 영향을 미치고 있다.</strong>
+            <span id="q-fb-1" class="case-badge" style="display:none;"></span>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn btn-sm quiz-opt" data-q="1" data-val="O" onclick="selectQuizOpt(1, 'O', this)">⭕ O</button>
+            <button type="button" class="btn btn-sm quiz-opt" data-q="1" data-val="X" onclick="selectQuizOpt(1, 'X', this)">❌ X</button>
+          </div>
+        </div>
+
+        <div class="case-card" style="margin-bottom:20px;">
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <strong>2. 인간과 인공지능이 공존하는 삶은 부정적 측면이 많아 인간이 직업을 뺏기고, 인간의 존엄성 등의 문제가 많으므로 도입하지 말아야 한다.</strong>
+            <span id="q-fb-2" class="case-badge" style="display:none;"></span>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn btn-sm quiz-opt" data-q="2" data-val="O" onclick="selectQuizOpt(2, 'O', this)">⭕ O</button>
+            <button type="button" class="btn btn-sm quiz-opt" data-q="2" data-val="X" onclick="selectQuizOpt(2, 'X', this)">❌ X</button>
+          </div>
+          <div id="q-exp-2" class="case-detail" style="margin-top:6px;">
+            <strong>해설:</strong> 인공지능을 활용하면 생산성이 향상되고 단순한 일을 효율적으로 처리하게 되어 여가 시간이 많아지는 긍정적인 측면도 있습니다.
+          </div>
+        </div>
+
+        <!-- 단어 고르기 3~4 -->
+        <h3 style="margin-bottom:10px;">[단어 고르기] ( &nbsp;&nbsp;&nbsp; ) 안의 단어 중 옳은 단어를 고르시오.</h3>
+        <div class="case-card" style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <strong>3. 1970년대에 의학, 법률 등 전문 지식이 필요한 분야에서 활용할 수 있는 인공지능인 ( GAN / 전문가 시스템 )이 주목을 받았다.</strong>
+            <span id="q-fb-3" class="case-badge" style="display:none;"></span>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn btn-sm quiz-opt" data-q="3" data-val="GAN" onclick="selectQuizOpt(3, 'GAN', this)">GAN</button>
+            <button type="button" class="btn btn-sm quiz-opt" data-q="3" data-val="전문가 시스템" onclick="selectQuizOpt(3, '전문가 시스템', this)">전문가 시스템</button>
+          </div>
+        </div>
+
+        <div class="case-card" style="margin-bottom:20px;">
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <strong>4. 인간은 경험, 문화, 교육으로, 인공지능은 학습 데이터와 알고리즘으로 인해 ( 편향 / 악용 )될 수 있다.</strong>
+            <span id="q-fb-4" class="case-badge" style="display:none;"></span>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn btn-sm quiz-opt" data-q="4" data-val="편향" onclick="selectQuizOpt(4, '편향', this)">편향</button>
+            <button type="button" class="btn btn-sm quiz-opt" data-q="4" data-val="악용" onclick="selectQuizOpt(4, '악용', this)">악용</button>
+          </div>
+        </div>
+
+        <!-- 빈칸 채우기 5~8 -->
+        <h3 style="margin-bottom:10px;">[빈칸 채우기] 빈칸에 알맞은 말을 써넣으시오.</h3>
+        <div class="grid-2" style="margin-bottom:20px;">
+          <div class="case-card">
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+              <strong>5. ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )는 인터넷, 통신 기술의 발달로 사람, 데이터, 사물 등 모든 것이 네트워크로 연결된 사회를 말한다.</strong>
+              <span id="q-fb-5" class="case-badge" style="display:none;"></span>
+            </div>
+            <input id="quiz-q5" class="form-control persist-input" data-key="quiz_q5" placeholder="빈칸에 알맞은 말을 입력하세요" />
+          </div>
+
+          <div class="case-card">
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+              <strong>6. 인공지능 기술을 이해하고 올바르게 활용할 줄 아는 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )에는 인공지능 윤리 의식, 데이터 문해력, 인공지능 문제 해결력이 있다.</strong>
+              <span id="q-fb-6" class="case-badge" style="display:none;"></span>
+            </div>
+            <input id="quiz-q6" class="form-control persist-input" data-key="quiz_q6" placeholder="빈칸에 알맞은 말을 입력하세요" />
+          </div>
+
+          <div class="case-card">
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+              <strong>7. 인공지능 윤리의 주요 내용은 ( 책임성 ), ( &nbsp;&nbsp;&nbsp; ), ( &nbsp;&nbsp;&nbsp; )을 중점적으로 강조하고 있다.</strong>
+              <span id="q-fb-7" class="case-badge" style="display:none;"></span>
+            </div>
+            <div class="grid-2">
+              <input id="quiz-q7a" class="form-control persist-input" data-key="quiz_q7a" placeholder="첫 번째 빈칸" />
+              <input id="quiz-q7b" class="form-control persist-input" data-key="quiz_q7b" placeholder="두 번째 빈칸" />
+            </div>
+          </div>
+
+          <div class="case-card">
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+              <strong>8. ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )란 어떠한 상황에서 한 가지 결정을 내려야 하는데, 그 결정이 도덕적으로 복잡하거나 모순적인 결과를 초래할 수 있는 상황을 말한다.</strong>
+              <span id="q-fb-8" class="case-badge" style="display:none;"></span>
+            </div>
+            <input id="quiz-q8" class="form-control persist-input" data-key="quiz_q8" placeholder="빈칸에 알맞은 말을 입력하세요" />
+          </div>
+        </div>
+
+        <!-- 선 긋기 9~12 -->
+        <h3 style="margin-bottom:10px;">[선 긋기] 서로 관련 있는 내용끼리 연결하시오.</h3>
+        <div class="case-card" style="margin-bottom:20px;">
+          <div class="grid-2">
+            <div class="form-group">
+              <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                <label class="form-label" for="quiz-q9" style="margin-bottom:0;">9. 인공지능을 통해 효율적으로 문제를 해결할 줄 안다.</label>
+                <span id="q-fb-9" class="case-badge" style="display:none;"></span>
+              </div>
+              <select id="quiz-q9" class="form-control persist-input" data-key="quiz_q9">
+                <option value="">-- 보기 선택 --</option>
+                <option value="㉠ 책임성">㉠ 책임성</option>
+                <option value="㉡ 사회적 책임">㉡ 사회적 책임</option>
+                <option value="㉢ 데이터 문해력">㉢ 데이터 문해력</option>
+                <option value="㉣ 인공지능 문제 해결력">㉣ 인공지능 문제 해결력</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                <label class="form-label" for="quiz-q10" style="margin-bottom:0;">10. 데이터를 올바르게 이해하고 분석하여 문제를 통찰한다.</label>
+                <span id="q-fb-10" class="case-badge" style="display:none;"></span>
+              </div>
+              <select id="quiz-q10" class="form-control persist-input" data-key="quiz_q10">
+                <option value="">-- 보기 선택 --</option>
+                <option value="㉠ 책임성">㉠ 책임성</option>
+                <option value="㉡ 사회적 책임">㉡ 사회적 책임</option>
+                <option value="㉢ 데이터 문해력">㉢ 데이터 문해력</option>
+                <option value="㉣ 인공지능 문제 해결력">㉣ 인공지능 문제 해결력</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                <label class="form-label" for="quiz-q11" style="margin-bottom:0;">11. 인공지능의 오류로 인한 책임이 누구에게 있어야 하는지 명확히 정하는 것이다.</label>
+                <span id="q-fb-11" class="case-badge" style="display:none;"></span>
+              </div>
+              <select id="quiz-q11" class="form-control persist-input" data-key="quiz_q11">
+                <option value="">-- 보기 선택 --</option>
+                <option value="㉠ 책임성">㉠ 책임성</option>
+                <option value="㉡ 사회적 책임">㉡ 사회적 책임</option>
+                <option value="㉢ 데이터 문해력">㉢ 데이터 문해력</option>
+                <option value="㉣ 인공지능 문제 해결력">㉣ 인공지능 문제 해결력</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                <label class="form-label" for="quiz-q12" style="margin-bottom:0;">12. 기술의 빠른 변화, 편향과 알고리즘, 기술 악용 및 위험성 문제에 적절히 대응한다.</label>
+                <span id="q-fb-12" class="case-badge" style="display:none;"></span>
+              </div>
+              <select id="quiz-q12" class="form-control persist-input" data-key="quiz_q12">
+                <option value="">-- 보기 선택 --</option>
+                <option value="㉠ 책임성">㉠ 책임성</option>
+                <option value="㉡ 사회적 책임">㉡ 사회적 책임</option>
+                <option value="㉢ 데이터 문해력">㉢ 데이터 문해력</option>
+                <option value="㉣ 인공지능 문제 해결력">㉣ 인공지능 문제 해결력</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit & Result -->
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+          <button id="quiz-submit-btn" class="btn btn-primary" onclick="checkQuizAndSubmit()">✅ 정답확인 및 구글 시트 저장</button>
+          <span id="quiz-status-msg" style="font-size:0.9rem; font-weight:600; color:var(--text-muted);"></span>
+        </div>
+
+        <div id="quiz-result-box" class="reveal-box" style="margin-top:16px;"></div>
+
+        <!-- 역량 Check! -->
+        <div class="sim-box" style="margin-top:22px;">
+          <h3 style="margin-bottom:10px;">✨ 역량 Check! (165쪽 자기 점검표)</h3>
+          <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:10px;">「인공지능의 사회적 영향」 단원에서 길러진 역량에 체크해 보세요.</p>
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>영역</th>
+                <th>항목 1</th>
+                <th>항목 2</th>
+                <th>항목 3</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>컴퓨팅 사고력</strong></td>
+                <td><label><input type="checkbox" class="persist-check" data-key="chk_ct1" /> 추상화 능력</label></td>
+                <td><label><input type="checkbox" class="persist-check" data-key="chk_ct2" /> 자동화 능력</label></td>
+                <td><label><input type="checkbox" class="persist-check" data-key="chk_ct3" /> 창의·융합 능력</label></td>
+              </tr>
+              <tr>
+                <td><strong>디지털 문화 소양</strong></td>
+                <td><label><input type="checkbox" class="persist-check" data-key="chk_dc1" /> 디지털 의사소통·협업 능력</label></td>
+                <td><label><input type="checkbox" class="persist-check" data-key="chk_dc2" /> 디지털 윤리 의식</label></td>
+                <td><label><input type="checkbox" class="persist-check" data-key="chk_dc3" /> 디지털 기술 활용 능력</label></td>
+              </tr>
+              <tr>
+                <td><strong>인공지능 소양</strong></td>
+                <td><label><input type="checkbox" class="persist-check" data-key="chk_ai1" /> 인공지능 문제 해결력</label></td>
+                <td><label><input type="checkbox" class="persist-check" data-key="chk_ai2" /> 데이터 문해력</label></td>
+                <td><label><input type="checkbox" class="persist-check" data-key="chk_ai3" /> 인공지능 윤리 의식</label></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-footer-nav">
+        <button class="btn" onclick="goTab('motion')">← 이전: 인공지능 투닝 전문가 (모션)</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ 전체 활동지 인쇄 / 제출용 저장</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast">저장되었습니다.</div>
+
+  <script>
+    const STORAGE_PREFIX = 'cmass_ai_2_2_';
+
+    // Tab navigation
+    function goTab(tabId) {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.section-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === 'tab-' + tabId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => goTab(btn.dataset.tab));
+    });
+
+    // Warmup
+    function selectWarmup(choice, el) {
+      el.parentElement.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+      el.classList.add('selected');
+      const box = document.getElementById('warmup-feedback');
+      box.classList.add('visible');
+      if (choice === 'fair') {
+        box.innerHTML = '<strong>생각해 볼 점:</strong> 일관된 처리 속도는 장점이지만, 학습 데이터에 편향이 있거나 표정·음성 등 외적 속성만으로 평가하면 특정 지원자에게 불리할 수 있습니다. (151쪽 사례 확인)';
+      } else {
+        box.innerHTML = '<strong>정확한 통찰입니다!</strong> 외적 모습만으로 내적 상태나 직무 역량을 평가하기는 어렵습니다. 2단원에서 데이터와 알고리즘의 편향이 어떤 문제를 일으키는지 자세히 탐구해 봅시다.';
+      }
+    }
+
+    // Bias Simulator
+    function updateBiasSim() {
+      const dataRatio = Number(document.getElementById('bias-data-slider').value);
+      const algoWeight = Number(document.getElementById('bias-algo-slider').value);
+      document.getElementById('bias-data-val').textContent = dataRatio + '%';
+      document.getElementById('bias-algo-val').textContent = algoWeight + '%';
+
+      const skew = Math.round(50 + (dataRatio - 50) * 0.55 + (algoWeight - 50) * 0.25);
+      const aPct = Math.max(10, Math.min(92, skew));
+      const bPct = 100 - aPct;
+
+      const barA = document.getElementById('sim-bar-a');
+      const barB = document.getElementById('sim-bar-b');
+      barA.style.width = aPct + '%';
+      barA.textContent = `A집단 ${aPct}%`;
+      barB.style.width = bPct + '%';
+      barB.textContent = `B집단 ${bPct}%`;
+
+      const diag = document.getElementById('sim-diagnosis');
+      if (Math.abs(aPct - 50) <= 8) {
+        diag.style.color = 'var(--success)';
+        diag.textContent = '✅ 비교적 균형 잡힌 추천 비율입니다. (데이터 균형 및 외적 가중치 축소 효과)';
+      } else {
+        diag.style.color = 'var(--danger)';
+        diag.textContent = '⚠️ 동일한 역량임에도 특정 집단에 치우친 편향 결과가 나타났습니다!';
+      }
+    }
+
+    // Case toggle
+    function toggleDetail(id, btn) {
+      const el = document.getElementById(id);
+      const isOpen = el.classList.toggle('open');
+      if (btn) {
+        btn.textContent = isOpen ? btn.textContent.replace('▼', '▲') : btn.textContent.replace('▲', '▼');
+      }
+    }
+
+    // Dilemma subtabs & choices
+    function switchDilemma(num, btn) {
+      document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      [1, 2, 3].forEach(i => {
+        document.getElementById('dilemma-' + i).style.display = (i === num) ? 'block' : 'none';
+      });
+    }
+
+    function chooseDilemma(num, choice, btn) {
+      btn.parentElement.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('dilemma-res-' + num).classList.add('visible');
+    }
+
+    // Classroom Vote Counter
+    let votes = { A: 0, B: 0 };
+    function addVote(side) {
+      votes[side]++;
+      document.getElementById('vote-' + side.toLowerCase()).textContent = votes[side];
+    }
+    function resetVotes() {
+      votes = { A: 0, B: 0 };
+      document.getElementById('vote-a').textContent = '0';
+      document.getElementById('vote-b').textContent = '0';
+    }
+
+    // Level recommendation (160~161p)
+    function updateLevelTrack() {
+      const checks = Array.from(document.querySelectorAll('.level-check'));
+      const allChecked = checks.every(c => c.checked);
+      const rec = document.getElementById('level-recommend');
+      if (allChecked) {
+        rec.style.color = 'var(--success)';
+        rec.textContent = '🎉 3개 기준 모두 달성! 오른쪽 아래 [심화 활동: XAI & LIME 체험]을 진행해 보세요.';
+      } else {
+        rec.style.color = 'var(--primary)';
+        rec.textContent = '💡 아직 헷갈리는 개념이 있다면 왼쪽 아래 [보충 활동: 미래의 나 예측 AI]로 개념을 다져 보세요.';
+      }
+    }
+
+    // Insert keyword chip
+    function insertKeyword(targetId, word) {
+      const ta = document.getElementById(targetId);
+      const sep = ta.value && !ta.value.endsWith(' ') && !ta.value.endsWith('\n') ? ' ' : '';
+      ta.value += sep + word;
+      ta.dispatchEvent(new Event('input'));
+      ta.focus();
+    }
+
+    // LIME Simulator
+    const limeCellsData = [
+      { emoji: '🌿', bg: '#166534', weight: 2, important: false },
+      { emoji: '🌿', bg: '#15803d', weight: 2, important: false },
+      { emoji: '🌿', bg: '#166534', weight: 2, important: false },
+      { emoji: '💧', bg: '#0369a1', weight: 1, important: false },
+      { emoji: '🌿', bg: '#15803d', weight: 3, important: false },
+      { emoji: '👀', bg: '#4ade80', weight: 22, important: true },
+      { emoji: '👀', bg: '#4ade80', weight: 22, important: true },
+      { emoji: '🌿', bg: '#166534', weight: 3, important: false },
+      { emoji: '🌱', bg: '#16a34a', weight: 4, important: false },
+      { emoji: '🐸', bg: '#22c55e', weight: 20, important: true },
+      { emoji: '🟩', bg: '#22c55e', weight: 12, important: true },
+      { emoji: '🌱', bg: '#15803d', weight: 3, important: false },
+      { emoji: '💧', bg: '#0284c7', weight: 1, important: false },
+      { emoji: '🦶', bg: '#16a34a', weight: 1, important: false },
+      { emoji: '🦶', bg: '#16a34a', weight: 1, important: false },
+      { emoji: '💧', bg: '#0369a1', weight: 1, important: false }
+    ];
+    let maskedSet = new Set();
+
+    function renderLime() {
+      const grid = document.getElementById('lime-grid');
+      grid.innerHTML = '';
+      let activeWeight = 0;
+      limeCellsData.forEach((cell, idx) => {
+        const isMasked = maskedSet.has(idx);
+        if (!isMasked) activeWeight += cell.weight;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'lime-cell' + (isMasked ? ' masked' : '') + (cell.important ? ' important' : '');
+        btn.style.background = cell.bg;
+        btn.textContent = isMasked ? '⬛' : cell.emoji;
+        btn.onclick = () => {
+          if (maskedSet.has(idx)) maskedSet.delete(idx);
+          else maskedSet.add(idx);
+          renderLime();
+        };
+        grid.appendChild(btn);
+      });
+      const conf = Math.max(5, Math.min(96, Math.round(activeWeight * 0.96)));
+      const confEl = document.getElementById('lime-conf');
+      const expEl = document.getElementById('lime-explain');
+      confEl.textContent = conf + '%';
+      if (conf >= 70) {
+        confEl.style.color = 'var(--success)';
+        expEl.textContent = '핵심 영역(눈·얼굴·피부 무늬)이 남아 있어 AI가 개구리로 확신합니다.';
+      } else if (conf >= 35) {
+        confEl.style.color = 'var(--warning)';
+        expEl.textContent = '중요 특징 일부가 가려져 AI의 판단 신뢰도가 크게 떨어졌습니다.';
+      } else {
+        confEl.style.color = 'var(--danger)';
+        expEl.textContent = '핵심 근거 영역이 가려져 AI가 개구리인지 판단하지 못합니다. LIME은 이처럼 판단 근거 픽셀을 설명해 줍니다!';
+      }
+    }
+    function resetLime() {
+      maskedSet.clear();
+      renderLime();
+    }
+
+    // Topic Draw
+    function drawTopic() {
+      const qList = [
+        document.getElementById('qbox-1').value.trim(),
+        document.getElementById('qbox-2').value.trim(),
+        document.getElementById('qbox-3').value.trim()
+      ].filter(Boolean);
+      if (qList.length === 0) {
+        showToast('질문 상자에 최소 1개 이상의 질문을 입력하세요.');
+        return;
+      }
+      const picked = qList[Math.floor(Math.random() * qList.length)];
+      document.getElementById('drawn-topic').textContent = '추첨 결과: "' + picked + '"';
+      const sel = document.getElementById('selected-topic');
+      sel.value = picked;
+      sel.dispatchEvent(new Event('input'));
+    }
+
+    // Webtoon 4-cut Canvas Drawing
+    let brushColor = '#0f172a';
+    const canvases = [1, 2, 3, 4].map(n => document.getElementById('cut-canvas-' + n));
+
+    function setBrush(color, btn) {
+      brushColor = color;
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function clearCut(n) {
+      const cv = document.getElementById('cut-canvas-' + n);
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+    }
+
+    canvases.forEach(cv => {
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+
+      let drawing = false;
+      function getPos(e) {
+        const rect = cv.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (cv.width / rect.width),
+          y: (clientY - rect.top) * (cv.height / rect.height)
+        };
+      }
+      function start(e) {
+        drawing = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        e.preventDefault();
+      }
+      function move(e) {
+        if (!drawing) return;
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = brushColor;
+        ctx.lineWidth = Number(document.getElementById('brush-size').value);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        e.preventDefault();
+      }
+      function stop() { drawing = false; }
+
+      cv.addEventListener('mousedown', start);
+      cv.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', stop);
+      cv.addEventListener('touchstart', start, { passive: false });
+      cv.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('touchend', stop);
+    });
+
+    function downloadWebtoon() {
+      const out = document.createElement('canvas');
+      out.width = 1000;
+      out.height = 540;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 20px sans-serif';
+      const topic = document.getElementById('selected-topic').value || '인공지능 윤리 4컷 웹툰';
+      ctx.fillText(topic, 20, 32);
+
+      const coords = [
+        [20, 48], [510, 48],
+        [20, 290], [510, 290]
+      ];
+      canvases.forEach((cv, i) => {
+        const [x, y] = coords[i];
+        ctx.drawImage(cv, x, y, 470, 205);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.strokeRect(x, y, 470, 205);
+        const cap = document.querySelector(`[data-key="cut_cap_${i+1}"]`).value;
+        if (cap) {
+          ctx.fillStyle = '#1e293b';
+          ctx.font = '14px sans-serif';
+          ctx.fillText(`${i+1}컷: ${cap}`, x, y + 225);
+        }
+      });
+
+      const a = document.createElement('a');
+      a.download = 'ai-ethics-webtoon.png';
+      a.href = out.toDataURL('image/png');
+      a.click();
+      showToast('4컷 웹툰 이미지가 저장되었습니다.');
+    }
+
+    // Ratings
+    function setRating(key, val, btn) {
+      btn.parentElement.querySelectorAll('.rate-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      localStorage.setItem(STORAGE_PREFIX + key, val);
+    }
+
+    // Persistence
+    function initPersistence() {
+      document.querySelectorAll('.persist-input').forEach(el => {
+        const saved = localStorage.getItem(STORAGE_PREFIX + el.dataset.key);
+        if (saved !== null) el.value = saved;
+        el.addEventListener('input', () => {
+          localStorage.setItem(STORAGE_PREFIX + el.dataset.key, el.value);
+        });
+      });
+      document.querySelectorAll('.persist-check').forEach(el => {
+        const saved = localStorage.getItem(STORAGE_PREFIX + el.dataset.key);
+        if (saved === 'true') el.checked = true;
+        el.addEventListener('change', () => {
+          localStorage.setItem(STORAGE_PREFIX + el.dataset.key, el.checked ? 'true' : 'false');
+        });
+      });
+      document.querySelectorAll('.rating-row').forEach(row => {
+        const saved = localStorage.getItem(STORAGE_PREFIX + row.dataset.rateKey);
+        if (saved) {
+          row.querySelectorAll('.rate-btn').forEach(btn => {
+            if (btn.textContent.includes(saved)) btn.classList.add('active');
+          });
+        }
+      });
+    }
+
+    function resetAllData() {
+      if (!confirm('작성한 모든 입력 내용과 체크박스를 초기화할까요?')) return;
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith(STORAGE_PREFIX)) localStorage.removeItem(k);
+      });
+      location.reload();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // Motion Graphics & Web Audio BGM (#p=166)
+    let mgScene = 1;
+    const mgTotal = 5;
+    let mgPlaying = false;
+    let mgTimer = null;
+    let mgTick = 0;
+    const MG_SCENE_MS = 6500;
+
+    function goMotionScene(num) {
+      mgScene = num;
+      mgTick = 0;
+      document.getElementById('mg-scene-num').textContent = num;
+      document.querySelectorAll('.mg-scene').forEach((el, idx) => {
+        el.classList.toggle('active', idx + 1 === num);
+      });
+      document.querySelectorAll('.mg-pill').forEach((el, idx) => {
+        el.classList.toggle('active', idx + 1 === num);
+      });
+      document.getElementById('mg-progress-fill').style.width = ((num / mgTotal) * 100) + '%';
+    }
+
+    function toggleMotionPlay() {
+      if (mgPlaying) {
+        pauseMotion();
+      } else {
+        startMotion();
+      }
+    }
+
+    function startMotion() {
+      mgPlaying = true;
+      document.getElementById('mg-play-btn').textContent = '⏸ 일시정지';
+      if (!bgmActive) startBGM();
+      clearInterval(mgTimer);
+      mgTimer = setInterval(() => {
+        mgTick += 250;
+        const base = ((mgScene - 1) / mgTotal) * 100;
+        const step = (mgTick / MG_SCENE_MS) * (100 / mgTotal);
+        document.getElementById('mg-progress-fill').style.width = Math.min(100, base + step) + '%';
+        if (mgTick >= MG_SCENE_MS) {
+          const next = mgScene < mgTotal ? mgScene + 1 : 1;
+          goMotionScene(next);
+        }
+      }, 250);
+    }
+
+    function pauseMotion() {
+      mgPlaying = false;
+      clearInterval(mgTimer);
+      document.getElementById('mg-play-btn').textContent = '▶ 모션 그래픽 자동 재생 (BGM 함께)';
+    }
+
+    function restartMotion() {
+      goMotionScene(1);
+      startMotion();
+    }
+
+    // Web Audio API Synthesizer BGM
+    let audioCtx = null;
+    let masterGain = null;
+    let bgmActive = false;
+    let bgmInterval = null;
+    let beatStep = 0;
+
+    // Uplifting lo-fi/synth chord progression (Fmaj7 -> G6 -> Em7 -> Am7)
+    const chords = [
+      [174.61, 220.00, 261.63, 329.63],
+      [196.00, 246.94, 293.66, 329.63],
+      [164.81, 196.00, 246.94, 293.66],
+      [220.00, 261.63, 329.63, 392.00]
+    ];
+    const arpNotes = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 783.99, 880.00];
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = (Number(document.getElementById('bgm-volume').value) / 100) * 0.35;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration, type, vol) {
+      if (!audioCtx || !bgmActive) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playKick() {
+      if (!audioCtx || !bgmActive) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(125, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.17);
+    }
+
+    function startBGM() {
+      ensureAudio();
+      bgmActive = true;
+      document.getElementById('bgm-toggle-btn').textContent = '🔊 BGM 끄기';
+      document.getElementById('mg-eq').classList.add('playing');
+      clearInterval(bgmInterval);
+      beatStep = 0;
+      bgmInterval = setInterval(() => {
+        if (!bgmActive) return;
+        const chordIdx = Math.floor(beatStep / 8) % chords.length;
+        if (beatStep % 8 === 0) {
+          chords[chordIdx].forEach(f => playTone(f, 1.8, 'triangle', 0.12));
+        }
+        if (beatStep % 4 === 0) playKick();
+        const note = arpNotes[beatStep % arpNotes.length];
+        playTone(note, 0.28, 'sine', 0.11);
+        beatStep++;
+      }, 260);
+    }
+
+    function stopBGM() {
+      bgmActive = false;
+      clearInterval(bgmInterval);
+      document.getElementById('bgm-toggle-btn').textContent = '🔇 BGM 켜기';
+      document.getElementById('mg-eq').classList.remove('playing');
+    }
+
+    function toggleBGM() {
+      if (bgmActive) stopBGM();
+      else startBGM();
+    }
+
+    function setBgmVolume(val) {
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime((Number(val) / 100) * 0.35, audioCtx.currentTime, 0.05);
+      }
+    }
+
+    // Unit Review Quiz (#p=167 / 165쪽) & Google Drive Submission
+    const quizState = { 1: '', 2: '', 3: '', 4: '' };
+
+    function selectQuizOpt(qNum, val, btn) {
+      quizState[qNum] = val;
+      localStorage.setItem(STORAGE_PREFIX + 'quiz_q' + qNum, val);
+      document.querySelectorAll(`.quiz-opt[data-q="${qNum}"]`).forEach(b => {
+        b.classList.remove('btn-primary');
+      });
+      btn.classList.add('btn-primary');
+    }
+
+    function restoreQuizOpts() {
+      [1, 2, 3, 4].forEach(qNum => {
+        const saved = localStorage.getItem(STORAGE_PREFIX + 'quiz_q' + qNum);
+        if (saved) {
+          quizState[qNum] = saved;
+          const btn = document.querySelector(`.quiz-opt[data-q="${qNum}"][data-val="${saved}"]`);
+          if (btn) btn.classList.add('btn-primary');
+        }
+      });
+    }
+
+    function normText(s) {
+      return (s || '').replace(/\s+/g, '').trim();
+    }
+
+    function showQuestionBadge(qNum, isCorrect, answerText) {
+      const badge = document.getElementById('q-fb-' + qNum);
+      badge.style.display = 'inline-block';
+      badge.className = 'case-badge ' + (isCorrect ? 'badge-green' : 'badge-red');
+      badge.textContent = isCorrect ? '⭕ 정답' : `❌ 오답 (정답: ${answerText})`;
+    }
+
+    async function checkQuizAndSubmit() {
+      const studentId = document.getElementById('quiz-student-id').value.trim();
+      const studentName = document.getElementById('quiz-student-name').value.trim();
+      if (!studentId || !studentName) {
+        showToast('학번과 이름을 먼저 입력하세요.');
+        document.getElementById('quiz-student-id').focus();
+        return;
+      }
+
+      const q5 = document.getElementById('quiz-q5').value.trim();
+      const q6 = document.getElementById('quiz-q6').value.trim();
+      const q7a = document.getElementById('quiz-q7a').value.trim();
+      const q7b = document.getElementById('quiz-q7b').value.trim();
+      const q8 = document.getElementById('quiz-q8').value.trim();
+      const q9 = document.getElementById('quiz-q9').value;
+      const q10 = document.getElementById('quiz-q10').value;
+      const q11 = document.getElementById('quiz-q11').value;
+      const q12 = document.getElementById('quiz-q12').value;
+
+      const q7Set = new Set([normText(q7a), normText(q7b)]);
+      const q7Ok = q7Set.has('공정성') && q7Set.has('투명성');
+
+      const results = [
+        { num: 1, type: 'O/X', question: '인공지능은 다양한 분야와 융합하여 사회 전반에 영향을 미치고 있다.', userAnswer: quizState[1] || '(미입력)', correctAnswer: 'O', isCorrect: quizState[1] === 'O' },
+        { num: 2, type: 'O/X', question: '인간과 인공지능이 공존하는 삶은 부정적 측면이 많아 도입하지 말아야 한다.', userAnswer: quizState[2] || '(미입력)', correctAnswer: 'X', isCorrect: quizState[2] === 'X' },
+        { num: 3, type: '단어 고르기', question: '1970년대 의학·법률 등 전문 지식 활용 인공지능', userAnswer: quizState[3] || '(미입력)', correctAnswer: '전문가 시스템', isCorrect: quizState[3] === '전문가 시스템' },
+        { num: 4, type: '단어 고르기', question: '인간과 인공지능의 학습 데이터·알고리즘에 의한 문제', userAnswer: quizState[4] || '(미입력)', correctAnswer: '편향', isCorrect: quizState[4] === '편향' },
+        { num: 5, type: '빈칸 채우기', question: '사람·데이터·사물 등 모든 것이 네트워크로 연결된 사회', userAnswer: q5 || '(미입력)', correctAnswer: '초연결 사회', isCorrect: normText(q5) === '초연결사회' },
+        { num: 6, type: '빈칸 채우기', question: 'AI 윤리 의식, 데이터 문해력, 문제 해결력을 포함하는 역량', userAnswer: q6 || '(미입력)', correctAnswer: '인공지능 소양', isCorrect: normText(q6) === '인공지능소양' },
+        { num: 7, type: '빈칸 채우기', question: '인공지능 윤리의 주요 내용: 책임성, (   ), (   )', userAnswer: `${q7a || '?'}, ${q7b || '?'}`, correctAnswer: '공정성, 투명성', isCorrect: q7Ok },
+        { num: 8, type: '빈칸 채우기', question: '도덕적으로 복잡하거나 모순적인 결과를 초래하는 선택 상황', userAnswer: q8 || '(미입력)', correctAnswer: '윤리적 딜레마', isCorrect: normText(q8) === '윤리적딜레마' },
+        { num: 9, type: '선 긋기', question: '인공지능을 통해 효율적으로 문제를 해결할 줄 안다.', userAnswer: q9 || '(미선택)', correctAnswer: '㉣ 인공지능 문제 해결력', isCorrect: q9 === '㉣ 인공지능 문제 해결력' },
+        { num: 10, type: '선 긋기', question: '데이터를 올바르게 이해하고 분석하여 문제를 통찰한다.', userAnswer: q10 || '(미선택)', correctAnswer: '㉢ 데이터 문해력', isCorrect: q10 === '㉢ 데이터 문해력' },
+        { num: 11, type: '선 긋기', question: 'AI 오류로 인한 책임 주체를 명확히 정하는 것이다.', userAnswer: q11 || '(미선택)', correctAnswer: '㉠ 책임성', isCorrect: q11 === '㉠ 책임성' },
+        { num: 12, type: '선 긋기', question: '기술 변화, 편향, 악용 및 위험성 문제에 적절히 대응한다.', userAnswer: q12 || '(미선택)', correctAnswer: '㉡ 사회적 책임', isCorrect: q12 === '㉡ 사회적 책임' }
+      ];
+
+      let correctCount = 0;
+      results.forEach(r => {
+        r.points = r.isCorrect ? 1 : 0;
+        if (r.isCorrect) correctCount++;
+        showQuestionBadge(r.num, r.isCorrect, r.correctAnswer);
+      });
+      document.getElementById('q-exp-2').classList.add('open');
+
+      const score100 = Math.round((correctCount / results.length) * 100);
+      const resBox = document.getElementById('quiz-result-box');
+      resBox.classList.add('visible');
+      resBox.innerHTML = `
+        <div style="font-size:1.08rem; font-weight:800; margin-bottom:6px;">
+          🎯 ${studentId} ${studentName} 학생 채점 결과: <span style="color:var(--primary);">${correctCount} / ${results.length}문항 정답 (${score100}점 / 100점)</span>
+        </div>
+        <div id="drive-save-status" style="color:var(--text-muted);">⏳ 구글 드라이브(work1202)에 학번별 구글 시트를 저장하는 중입니다...</div>
+      `;
+
+      const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwfQTpba_KSu2VtFkHvfQvueDHKMw5OD7rI52xt1jiWqsUYB1DexqCprGVLMDBcJF48/exec';
+      const submitBtn = document.getElementById('quiz-submit-btn');
+      submitBtn.disabled = true;
+      try {
+        const resp = await fetch(GAS_WEBAPP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            studentId,
+            studentName,
+            correctCount,
+            totalQuestions: results.length,
+            score100,
+            results
+          })
+        });
+        const data = await resp.json();
+        const statusEl = document.getElementById('drive-save-status');
+        if (resp.ok && data.ok) {
+          statusEl.style.color = 'var(--success)';
+          statusEl.innerHTML = `✅ 구글 드라이브 <strong>work1202</strong> 폴더에 <strong>${data.sheetName}</strong> 시트가 ${data.action === 'updated' ? '업데이트' : '생성'}되었습니다!<br />
+            <a href="${data.sheetUrl}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700;">📄 생성된 구글 시트 열기</a> ·
+            <a href="${data.folderUrl}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700;">📁 work1202 폴더 열기</a>`;
+          showToast('채점 및 구글 시트 저장이 완료되었습니다!');
+        } else {
+          statusEl.style.color = 'var(--danger)';
+          statusEl.textContent = '⚠️ 구글 드라이브 저장 실패: ' + (data.error || '서버 오류');
+        }
+      } catch (err) {
+        const statusEl = document.getElementById('drive-save-status');
+        statusEl.style.color = 'var(--danger)';
+        statusEl.textContent = '⚠️ 구글 앱스 스크립트(GAS) 연결 실패: 네트워크 또는 배포 권한을 확인하세요.';
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    // Init
+    initPersistence();
+    restoreQuizOpts();
+    updateBiasSim();
+    updateLevelTrack();
+    renderLime();
+  </script>
+</body>
+</html>

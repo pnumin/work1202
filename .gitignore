@@ -1,0 +1,4 @@
+server.py
+submissions/
+__pycache__/
+*.pyc
